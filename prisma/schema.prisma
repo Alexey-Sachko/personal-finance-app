@@ -1,0 +1,61 @@
+// Prisma schema — single-user personal finance app (MVP).
+// SQLite locally; swap `provider` to "postgresql" for cloud without rewriting logic.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id              String        @id @default(cuid())
+  name            String
+  type            String // cash | card | savings
+  startingBalance Float         @default(0)
+  currency        String        @default("RUB")
+  createdAt       DateTime      @default(now())
+  transactions    Transaction[]
+}
+
+model Category {
+  id           String        @id @default(cuid())
+  name         String
+  kind         String // income | expense
+  color        String        @default("#64748b")
+  icon         String?
+  transactions Transaction[]
+  budgets      Budget[]
+}
+
+model Transaction {
+  id         String   @id @default(cuid())
+  date       DateTime
+  amount     Float
+  type       String // income | expense
+  accountId  String
+  categoryId String
+  note       String?
+  createdAt  DateTime @default(now())
+
+  account  Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([categoryId])
+  @@index([date])
+}
+
+model Budget {
+  id          String   @id @default(cuid())
+  categoryId  String
+  month       String // YYYY-MM
+  limitAmount Float
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, month])
+  @@index([month])
+}
