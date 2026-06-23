@@ -17,3 +17,7 @@ next-env.d.ts
 
 # Local Claude Code state
 .claude/
+
+# Source screen recordings (keep heavy originals out of the repo)
+*.mov
+*.mp4
